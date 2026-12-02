@@ -644,7 +644,7 @@
 
     {{-- logika map  --}}
     <script>
-        mapboxgl.accessToken = 'pk.eyJ1Ijoibml6YW4iLCJhIjoiY2xtcmp2ZnR4MDdwaDJqbnQ0aHFzNDhvcyJ9.DljKUfMz4UuQs217X2Dwvg';
+        mapboxgl.accessToken = @json(config('services.mapbox.public_token'));
 
         document.addEventListener("DOMContentLoaded", function() {
             const mapEl = document.getElementById('map');
@@ -757,6 +757,7 @@
             const icon = favoriteIcon.querySelector("i");
             const destinationId = favoriteIcon.dataset.id;
             const isLoggedIn = favoriteIcon.dataset.loggedIn === "true";
+            let isSaving = false;
 
             // Cek status favorit dari localStorage (optional)
             if (!isLoggedIn) {
@@ -769,34 +770,58 @@
             updateIcon();
 
             favoriteIcon.addEventListener("click", function() {
+                if (isSaving) return;
+
                 if (!isLoggedIn) {
                     // Redirect ke login jika belum login
                     window.location.href = "/wisatawan/Masuk";
                     return;
                 }
 
-                isFavorit = !isFavorit;
+                isSaving = true;
+                const nextFavoriteStatus = !isFavorit;
 
                 fetch(`/wisatawan/favorit/toggle/${destinationId}`, {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
+                            "Accept": "application/json",
                             "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')
                                 .getAttribute("content")
                         },
                         body: JSON.stringify({
-                            status: isFavorit
+                            status: nextFavoriteStatus
                         })
                     })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            localStorage.setItem("favorit_" + destinationId, isFavorit);
-                            updateIcon();
+                    .then(async response => {
+                        const data = await response.json();
+                        if (!response.ok || !data.success) {
+                            throw new Error(data.message || "Favorit tidak dapat diperbarui.");
                         }
+
+                        isFavorit = data.favorited;
+                        localStorage.setItem("favorit_" + destinationId, isFavorit);
+                        updateIcon();
+                        Swal.fire({
+                            toast: true,
+                            position: "top-end",
+                            icon: "success",
+                            title: data.message,
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true
+                        });
                     })
                     .catch(error => {
                         console.error("Gagal toggle favorit:", error);
+                        Swal.fire({
+                            icon: "error",
+                            title: "Favorit gagal diperbarui",
+                            text: error.message || "Silakan coba lagi."
+                        });
+                    })
+                    .finally(() => {
+                        isSaving = false;
                     });
             });
 

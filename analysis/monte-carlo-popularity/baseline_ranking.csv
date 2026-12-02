@@ -1,0 +1,7 @@
+rank,destination_id,destination_name,avg_rating,paid_transactions,score
+1,50,"One Batam Mall",4,3,5.5
+2,38,"Pemko Batam",4,0,4
+3,39,"Fery Terminal Batam Center",2.9375,0,2.9375
+4,41,"Pantai Vio Vio",2.7857,0,2.7857
+5,40,"Taman Rusa Sekupang",2.5,0,2.5
+6,42,"Timezone Mega Mall",0,1,0.5

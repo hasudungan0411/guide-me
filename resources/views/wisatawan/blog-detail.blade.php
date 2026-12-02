@@ -48,6 +48,12 @@
 
                         {{-- Disqus --}}
                         <div class="pb-30 mb-55 wow fadeInUp" style="max-width: 100%; width: 100%; margin: 0 auto;">
+                            <div class="alert alert-info mb-3" role="note">
+                                <strong>Ingin mengirim komentar?</strong>
+                                Login terlebih dahulu ke akun Disqus atau pilih opsi Google di kolom komentar.
+                                Login ke Guide-Me tidak otomatis login ke Disqus. Jika memilih berkomentar sebagai tamu,
+                                lengkapi nama dan email yang diminta.
+                            </div>
                             <div id="disqus_thread"></div>
 
                             <script>

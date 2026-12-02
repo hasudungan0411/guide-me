@@ -248,9 +248,22 @@ class ChatbotController extends Controller
     private function getTopRecommendations()
     {
         // Mengambil destinasi berdasarkan jumlah ulasan dan pembelian tiket terbanyak
+        $ulasanQuery = DB::table('ulasan')
+            ->select('destinations_id')
+            ->selectRaw('COUNT(*) as ulasan_count')
+            ->groupBy('destinations_id');
+        $transaksiQuery = DB::table('transaksi')
+            ->select('ID_Wisata')
+            ->selectRaw('COUNT(*) as tiket_count')
+            ->groupBy('ID_Wisata');
+
         $rekomendasi = Destination::with('kategori')
-            ->leftJoin('ulasan', 'destinations.id', '=', 'ulasan.destinations_id')
-            ->leftJoin('transaksi', 'destinations.id', '=', 'transaksi.ID_Wisata')
+            ->leftJoinSub($ulasanQuery, 'ulasan_aggregate', function ($join) {
+                $join->on('destinations.id', '=', 'ulasan_aggregate.destinations_id');
+            })
+            ->leftJoinSub($transaksiQuery, 'transaksi_aggregate', function ($join) {
+                $join->on('destinations.id', '=', 'transaksi_aggregate.ID_Wisata');
+            })
             ->select(
                 'destinations.id',
                 'destinations.tujuan',
@@ -259,18 +272,8 @@ class ChatbotController extends Controller
                 'destinations.latitude',
                 'destinations.longitude',
                 'destinations.kategori_id',
-                DB::raw('COUNT(ulasan.destinations_id) as ulasan_count'),
-                DB::raw('COUNT(transaksi.ID_Wisata) as tiket_count')
-            )
-            // Menambahkan semua kolom non-agregat ke dalam GROUP BY
-            ->groupBy(
-                'destinations.id',
-                'destinations.tujuan',
-                'destinations.desk',
-                'destinations.gambar',
-                'destinations.latitude',
-                'destinations.longitude',
-                'destinations.kategori_id'
+                DB::raw('COALESCE(ulasan_aggregate.ulasan_count, 0) as ulasan_count'),
+                DB::raw('COALESCE(transaksi_aggregate.tiket_count, 0) as tiket_count')
             )
             ->orderByDesc('ulasan_count')
             ->orderByDesc('tiket_count')

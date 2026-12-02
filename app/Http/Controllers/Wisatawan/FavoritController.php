@@ -25,7 +25,7 @@ class FavoritController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
         }
 
-        $status = $request->input('status');
+        $status = $request->boolean('status');
         $wisatawan_id = Auth::guard('wisatawan')->id();
 
         if ($status) {
@@ -39,6 +39,12 @@ class FavoritController extends Controller
                 ->delete();
         }
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'favorited' => $status,
+            'message' => $status
+                ? 'Destinasi berhasil ditambahkan ke favorit.'
+                : 'Destinasi dihapus dari favorit.',
+        ]);
     }
 }
